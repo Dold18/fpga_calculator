@@ -1,0 +1,17 @@
+/build/
+/obj_dir/
+.Xil/
+*.jou
+*.log
+*.wdb
+*.vcd
+*.fst
+*.bit
+*.dcp
+*.runs/
+*.gen/
+*.cache/
+*.sim/
+*.hw/
+*.ip_user_files/
+.DS_Store
