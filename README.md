@@ -1,10 +1,12 @@
 # FPGA calculator · SystemVerilog on Spartan-7
 
-[**Watch the hardware demo ↗**](https://drive.google.com/file/d/1fNuftDT8Qnnf2YRj4yMc_NIMK-o4UxKX/view) · [Design report (PDF, 119 pages)](docs/design-report.pdf) · [RTL](rtl/) · [Verification](#verification) · [Board setup](docs/hardware.md)
+[**Watch hardware demo (MP4, 2:17)**](docs/hardware-demo.mp4) · [Design report (PDF, 119 pages)](docs/design-report.pdf) · [RTL](rtl/) · [Verification](#verification) · [Board setup](docs/hardware.md)
 
 I built a four-function calculator on a RealDigital Boolean Board. A six-state controller turns individual keypad events into arithmetic operations, stores signed results and drives a four-digit display. The entire input-to-display path runs in FPGA logic.
 
-[![Watch the demo of the wired 4×4 keypad and Spartan-7 board showing zero](docs/prototype.png)](https://drive.google.com/file/d/1fNuftDT8Qnnf2YRj4yMc_NIMK-o4UxKX/view)
+[![Watch the demo of the wired 4×4 keypad and Spartan-7 board showing zero](docs/prototype.png)](docs/hardware-demo.mp4)
+
+[Download the complete demonstration video](https://github.com/Dold18/fpga_calculator/raw/refs/heads/main/docs/hardware-demo.mp4).
 
 ## Engineering decisions
 
