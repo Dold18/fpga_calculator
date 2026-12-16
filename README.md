@@ -1,6 +1,16 @@
-# FPGA calculator
+# FPGA calculator · SystemVerilog on Spartan-7
 
-A four-function calculator built in SystemVerilog for the RealDigital Boolean Board. A 4×4 matrix keypad drives a signed integer datapath and a multiplexed four-digit seven-segment display.
+[**Watch the hardware demo ↗**](https://drive.google.com/file/d/1fNuftDT8Qnnf2YRj4yMc_NIMK-o4UxKX/view) · [Design report (PDF, 119 pages)](docs/design-report.pdf) · [RTL](rtl/) · [Verification](#verification) · [Board setup](docs/hardware.md)
+
+I built a four-function calculator on a RealDigital Boolean Board. A six-state controller turns individual keypad events into arithmetic operations, stores signed results and drives a four-digit display. The entire input-to-display path runs in FPGA logic.
+
+[![Watch the demo of the wired 4×4 keypad and Spartan-7 board showing zero](docs/prototype.png)](https://drive.google.com/file/d/1fNuftDT8Qnnf2YRj4yMc_NIMK-o4UxKX/view)
+
+## Engineering decisions
+
+- **Catching overflow before truncation.** An 11-bit signed register holds the displayed result. The [ALU](rtl/alu.sv) checks a 22-bit intermediate first. For example, 999 × 999 would wrap to 625 in 11 bits, an apparently valid answer. The wide comparison catches it and reports an error.
+- **One event per physical press.** The [scanner](rtl/calculator_keypad.sv) synchronizes column inputs, rejects ambiguous frames and requires 20 matching scans. After accepting a key it waits for a stable release. Holding a digit produces a single entry.
+- **Timing on the board.** The first 100 MHz implementation reported timing violations. I divided the clock by 20, routed it through a global buffer and recalculated the scan and display counters. The resulting design targets a 1 ms keypad frame and a 969 Hz display refresh. The [board wrapper](rtl/calculator_board_top.sv) also disables the unused display bank and exposes key events on LEDs for debugging.
 
 Enter **1 → 2 → 3 → A → 4 → 5 → #** to display **168**. The next digit starts a fresh calculation, including after an error.
 
@@ -32,13 +42,18 @@ flowchart LR
 
 The [controller](rtl/calculator_controller.sv) accepts an operator only after a digit, then waits for the second operand. A one-cycle save state lets [memory](rtl/calculator_memory.sv) capture the [ALU](rtl/alu.sv) result before clearing the operand registers. The display continues to show the saved result until a new entry begins.
 
-## Run the tests
+## Verification
+
+**160 directed checks passed across nine testbenches.** A separate [exhaustive ALU test](verification/alu_exhaustive_tb.sv) passed **16,777,216 cases** under Verilator 5.054. It compares the RTL result and status with a 32-bit reference calculation for all 2,048 × 2,048 signed operand pairs and all four operations. This includes operands outside the keypad entry range.
+
+The exhaustive test was added after the hardware demonstration. It covers the combinational ALU. The directed suite also exercises keypad events, controller sequencing, memory and display behavior.
 
 Install GNU Make, a C++ compiler and Verilator 5 with timing support. From the repository root, run the full suite or a single test.
 
 ```sh
-make test
-make calculator_top_tb
+make test                 # Nine directed testbenches
+make exhaustive           # All ALU input combinations
+make calculator_top_tb    # End-to-end test alone
 ```
 
 For the Python-packaged Verilator executable, use `make test VERILATOR=verilator-cli`. Build products go under `build/`.
